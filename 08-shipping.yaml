@@ -101,7 +101,7 @@
     when: cities_count.rc != 0 or cities_count.stdout | int == 0
 
   - name: create app user in mysql
-    shell: mysql -h "{{ mysql_host }}" -u root -p{{ mysql_root_password }} < /app/db/app-user.sql
+    shell: mysql -h mysql.daws92k.store -u root -pRoboShop@1 < /app/db/app-user.sql
   
 
   - name: copy shipping service
