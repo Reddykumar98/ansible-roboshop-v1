@@ -14,7 +14,7 @@
       instance_type: t3.micro
       security_groups:
       - roboshop-common
-      - "roboshop-test"
+      - "test"
       region: us-east-1
     loop: "{{ instances }}"
     when: action == "create"
