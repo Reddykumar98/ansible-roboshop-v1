@@ -40,6 +40,11 @@
     ansible.builtin.template:
       src: nginx.conf
       dest: /etc/nginx/nginx.conf
+
+  - name: disable nginx version
+    ansible.builtin.lineinfile:
+      path: /etc/nginx/nginx.conf
+      line: 'server_tokens off;'
  
   - name: resatart nginx
     ansible.builtin.service:
