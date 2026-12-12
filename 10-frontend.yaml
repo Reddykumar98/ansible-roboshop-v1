@@ -1,56 +1,43 @@
-- name: configure frontend server
+- name: install and configure nginx
   hosts: frontend
   become: yes
-  tasks: 
-  - name: enable nginx 1.26
-    command: dnf module enable nginx:1.26 -y
-
-  - name: install nginx
-    dnf:
-      name: nginx
-      state: present
-
-  - name: start and enable nginx
-    service:
-      name: nginx
-      state: started
-      enabled: yes
-
-  - name: Find all contents inside the directory
-    ansible.builtin.find:
-      paths: /usr/share/nginx/html/
-      recurse: true
-      hidden: true
-      file_type: any
-    register: directory_contents
-
-  - name: print directory content
-    debug:
-      msg: "{{ directory_contents }}"
-
-  - name: Delete the discovered contents
-    ansible.builtin.file:
-      path: "{{ item.path }}"
-      state: absent
-    loop: "{{ directory_contents.files }}"
-
-  - name: download frontend application
-    get_url:
-      url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/frontend-v4.zip
-      dest: /tmp/frontend.zip
-
-  - name: unzip frontend
-    unarchive:
-      src: /tmp/frontend.zip
-      dest: /usr/share/nginx/html/
-      remote_src: yes
-
-  - name: copy roboshop config
-    template:
-      src: roboshop.conf.j2
-      dest: /etc/nginx/default.d/roboshop.conf
-   
-  - name: restart frontend
-    service:
-      name: nginx
-      state: restarted
+  tasks:
+    - name: enable nginx 1.26 version
+      ansible.builtin.command: dnf module enable nginx:1.26 -y
+ 
+    - name: install nginx
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+ 
+    - name: Remove the entire directory
+      ansible.builtin.file:
+        path: /usr/share/nginx/html
+        state: absent
+ 
+    - name: create html directory
+      ansible.builtin.file:
+        path: /usr/share/nginx/html
+        state: directory
+ 
+    - name: download frontend
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/frontend-v4.zipcd
+        dest: /tmp/frontend.zip
+ 
+    - name: unarchieve frontend
+      ansible.builtin.unarchive:
+        src: /tmp/frontend.zip
+        dest: /usr/share/nginx/html
+        remote_src: yes
+ 
+    - name: copy roboshop conf file
+      ansible.builtin.copy:
+       src: roboshop.conf
+       dest: /etc/nginx/default.d/roboshop.conf
+ 
+    - name: restart nginx
+      ansible.builtin.service:
+       name: nginx
+       state: restarted
+       enabled: yes
